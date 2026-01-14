@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body{
+            text-align: center;
+            padding: 0;
+            margin: 0;
+        }
+        h1{
+            margin-top: 20px;
+            color: #333;
+        }
+        .game-container{
+            margin: 20px auto;
+            padding: 20px;
+            max-width: 500px;
+            border-radius: 10px;
+            background: #292626;
+            color: white;
+            
+        }
+        #colordisplay{
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: white;
+        }
+        .buttons{
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+        .color-buttons{
+            height: 100px;
+            width: 100px;
+            border-radius: 5px;
+            border: none;
+        }
+        .scoreboard{
+            margin-top: 20px;
+            font-size: 18px;
+            font-size: bold;
+            color: white;
+        }
+        #timer{
+            margin-top: 10px;
+            font-size: 18px;
+            color: rgb(250, 14, 5);
+        }
+        #gameover{
+            font-size: 24px;
+            font-weight: bold;
+            color: red;
+            display: none;
+        }
+        #restart-button{
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #restart-button:hover{
+            background-color: aqua;
+            color: rgb(0, 3, 3);
+        }
+      
+    </style>
+</head>
+<body>
+    <h1>Color Matching game</h1>
+    <div class="game-container">
+        <div id="colordisplay"> Match this color</div>
+
+        <div class="buttons"> </div>
+        <div class="scoreboard">Score:<span id="score">0</span></div>
+        <div id="timer">Time Left:<span id="time-left">30</span>s</div>
+
+        <div id="gameover"> <button id="restart-button" onclick="retsartgame()">Restart</button>
+        </div>
+       
+    </div>
+    <script>
+        const colors=["red","orange","blue","purple","green","brown","pink","white"]
+        const colordisplay=document.getElementById("colordisplay")
+        const scoredisplay=document.getElementById("score")
+        const buttonContainer=document.querySelector(".buttons")
+        const timeleftDisplay=document.getElementById("time-left")
+        const gameovertext=document.getElementById("gameover")
+        const restartbutton=document.getElementById("restart-button")
+        let score=0
+        let timeleft=30
+        let timer
+
+        function generategame(){
+            buttonContainer.innerHTML=""
+            const correctColor=colors[Math.floor(Math.random()*colors.length)]
+            colordisplay.textContent=correctColor.toUpperCase()
+
+            let textcolor;
+            do{
+                textcolor=colors[Math.floor(Math.random()*colors.length)]
+            }
+            while(textcolor===correctColor )
+                colordisplay.style.color=textcolor
+
+            const shuffleColors= shuffleArray([...colors]);
+            console.log(shuffleColors)
+            shuffleColors.forEach(color => {
+                const button=document.createElement("button");
+                button.classList.add("color-buttons");
+                button.style.backgroundColor=color;
+                button.onclick=()=>checkanswer(color,correctColor)
+                buttonContainer.appendChild(button);
+            });
+        }
+        generategame()
+       function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function starttimer(){
+            timer=setInterval(()=>{
+                timeleft--;
+                timeleftDisplay.textContent=timeleft
+                if(timeleft<=0){
+                    clearInterval(timer)
+                    endgame()
+                }
+            },1000)
+            
+        }
+        function checkanswer(selectedcolor,correctColor){
+            if (selectedcolor=== correctColor) {
+                score++
+            } else {
+                score=Math.max(0,score-1)
+            }
+            scoredisplay.textContent=score
+            
+            generategame()
+        }
+
+        function endgame(){
+            gameovertext.style.display="block"
+            buttonContainer.innerHTML=""
+            colordisplay.textContent="game over"
+        }
+        
+        function retsartgame(){
+            score=0
+            timeleft=30
+            scoredisplay.textContent=score
+            timeleft.textContent=timeleft
+            gameovertext.style.display="none"
+            generategame()
+            starttimer()
+        }
+        function initGame(){
+            score=0
+            timeleft=30
+            scoredisplay.textContent=score
+            timeleft.textContent=timeleft
+            gameovertext.style.display="none"
+            generategame()
+            starttimer()
+        }
+        
+        initGame()
+        
+        
+
+
+
+
+
+    </script>
+</body>
+</html>
